@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(BookingApp());
+
+class BookingApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Booking Service',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: MainScreen(),
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+
+  static List<Widget> _widgetOptions = <Widget>[
+    HotelsScreen(),
+    RestaurantsScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Booking Service'),
+      ),
+      body: _widgetOptions.elementAt(_selectedIndex),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.hotel),
+            label: 'Hotels',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.restaurant),
+            label: 'Restaurants',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.blue,
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+final List<Hotel> hotels = [
+  Hotel(name: "Grand Hotel", city: "New York", description: "Luxury hotel in center.", price: 150),
+  Hotel(name: "Sea View", city: "Los Angeles", description: "Beautiful sea views.", price: 120),
+];
+
+final List<Restaurant> restaurants = [
+  Restaurant(name: "Pasta House", city: "Rome", description: "Traditional Italian cuisine.", price: 30),
+  Restaurant(name: "Sushi Place", city: "Tokyo", description: "Fresh sushi and sashimi.", price: 40),
+];
+
+class HotelsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: hotels.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          leading: Icon(Icons.hotel),
+          title: Text(hotels[index].name),
+          subtitle: Text('${hotels[index].city} • \$${hotels[index].price}/night'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => HotelDetailScreen(hotel: hotels[index]),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class RestaurantsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: restaurants.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          leading: Icon(Icons.restaurant),
+          title: Text(restaurants[index].name),
+          subtitle: Text('${restaurants[index].city} • Avg. \$${restaurants[index].price}/person'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RestaurantDetailScreen(restaurant: restaurants[index]),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class HotelDetailScreen extends StatelessWidget {
+  final Hotel hotel;
+  const HotelDetailScreen({required this.hotel});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(hotel.name)),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(hotel.city, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            SizedBox(height: 10),
+            Text(hotel.description),
+            SizedBox(height: 20),
+            Text('Price: \$${hotel.price}/night'),
+            Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                child: Text('Book Now'),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      title: Text('Booked!'),
+                      content: Text('You have successfully booked ${hotel.name}.'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context), child: Text('OK')),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RestaurantDetailScreen extends StatelessWidget {
+  final Restaurant restaurant;
+  const RestaurantDetailScreen({required this.restaurant});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(restaurant.name)),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(restaurant.city, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            SizedBox(height: 10),
+            Text(restaurant.description),
+            SizedBox(height: 20),
+            Text('Average price: \$${restaurant.price}/person'),
+            Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                child: Text('Book a Table'),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      title: Text('Successfully booked!'),
+                      content: Text('You have reserved a table at ${restaurant.name}.'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context), child: Text('OK')),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class Hotel {
+  final String name;
+  final String city;
+  final String description;
+  final int price;
+
+  Hotel({required this.name, required this.city, required this.description, required this.price});
+}
+
+class Restaurant {
+  final String name;
+  final String city;
+  final String description;
+  final int price;
+
+  Restaurant({required this.name, required this.city, required this.description, required this.price});
+}
